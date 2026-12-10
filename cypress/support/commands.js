@@ -23,6 +23,11 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+Cypress.Commands.add('loginEx', (email, senha) => {
+    cy.get('#email').type(email)
+    cy.get('#password').type(senha)
+    cy.get('#login-btn').click()
+})
 
 Cypress.Commands.add('login', (email, senha) => {
     cy.visit('login.html')
@@ -31,7 +36,6 @@ Cypress.Commands.add('login', (email, senha) => {
     cy.get('#login-btn').click()
     cy.url().should('include', 'dashboard')
 })
-
 
 Cypress.Commands.add('loginErro', (email, senha) => {
     cy.visit('login.html')

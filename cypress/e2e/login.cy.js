@@ -12,7 +12,7 @@ describe('Login no hub de leitura', () => {
     cy.get('h4').should('contain', 'Olá')
   })
 
-  it.only('Deve fazer login com sucesso com usuário admin - Usando comando customizado', () => {
+  it('Deve fazer login com sucesso com usuário admin - Usando comando customizado', () => {
     cy.login(Cypress.env('ADMIN_EMAIL'), Cypress.env('ADMIN_SENHA'))
     cy.get('h1').should('contain', 'Painel Administrativo')
   })
@@ -47,5 +47,40 @@ describe('Login no hub de leitura', () => {
     cy.loginErro('usuario@teste.com', 'user123')
     cy.wait('@erroClient')
     cy.get('#alert-container').should('contain', 'Erro ao fazer login')
+  });
+
+  it('Deve fazer login com sucesso com usuário comum', () => {
+    cy.intercept('POST', 'api/login',
+      {
+        statusCode: 200,
+        body: {
+          token: 'token123',
+          name: 'Usuário de teste'
+        }
+      }).as('LoginMock')
+
+    cy.login('usuario@teste.com', 'user123')
+    cy.wait('@LoginMock')
+    cy.get('h4').should('contain', 'Olá')
+  })
+
+  it('Deve simular um erro do servidor', () => {
+    cy.intercept('POST', 'api/login', {
+      statusCode: 500
+    }).as('erroServer')
+
+    cy.loginErro('usuario@teste.com', 'user123')
+    cy.wait('@erroServer')
+    cy.get('#alert-container').should('contain', 'Erro de conexão. Tente novamente.')
+  });
+
+  it('Deve simular um erro do cliente', () => {
+    cy.intercept('POST', 'api/login', {
+      statusCode: 400, body: {erro: 'erro do cliente'}
+    }).as('erroClient')
+
+    cy.loginErro('usuario@teste.com', 'user123')
+    cy.wait('@erroClient')
+    cy.get('#alert-container').should('contain', ' Erro ao fazer login')
   });
 })
